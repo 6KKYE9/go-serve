@@ -8,6 +8,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"time"
 )
 
 func main() {
@@ -27,7 +28,8 @@ func main() {
 
 	addr := fmt.Sprintf(":%d", *port)
 	fmt.Printf("在 http://localhost%s 提供 %s 目录的内容（Ctrl+C 退出）\n", addr, *dir)
-	if err := http.ListenAndServe(addr, mux); err != nil {
+	srv := &http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 10 * time.Second}
+	if err := srv.ListenAndServe(); err != nil {
 		log.Fatal(err)
 	}
 }
